@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployStateGraph {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    deploymentTimestamp: {
+      displayName: 'DeploymentTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -20,7 +32,7 @@ export namespace deployStateGraph {
     edgeCount: {
       displayName: 'EdgeCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     egressPermitted: {
@@ -47,23 +59,35 @@ export namespace deployStateGraph {
       nullable: false;
       type: 'string';
     };
-    graphVersion: {
-      displayName: 'GraphVersion';
+    graphDigest: {
+      displayName: 'GraphDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastDeployedAt: {
-      displayName: 'LastDeployedAt';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
     nodeCount: {
       displayName: 'NodeCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,16 @@ export namespace deployStateGraph {
   };
 
   /**
-   * Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.
+   * Deploys a new langgraph-clj StateGraph instance for the coordination substrate.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly edgeCount: ActionParam.PrimitiveType<'integer'>;
+    readonly deploymentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly edgeCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +123,15 @@ export namespace deployStateGraph {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphVersion: ActionParam.PrimitiveType<'string'>;
+    readonly graphDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastDeployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly nodeCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace deployStateGraph {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.
+     * Deploys a new langgraph-clj StateGraph instance for the coordination substrate.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployStateGraph.Params,
@@ -124,28 +156,32 @@ export namespace deployStateGraph {
 }
 
 /**
- * Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.
+ * Deploys a new langgraph-clj StateGraph instance for the coordination substrate.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} edgeCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} deploymentTimestamp
+ * @param {ActionParam.PrimitiveType<"integer">} [edgeCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} graphVersion
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastDeployedAt]
+ * @param {ActionParam.PrimitiveType<"string">} graphDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"integer">} nodeCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployStateGraph extends ActionDefinition<deployStateGraph.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployStateGraph';
-    description: 'Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.';
+    description: 'Deploys a new langgraph-clj StateGraph instance for the coordination substrate.';
     displayName: 'Deploy State Graph';
     modifiedEntities: {
       ZaStateGraph: {

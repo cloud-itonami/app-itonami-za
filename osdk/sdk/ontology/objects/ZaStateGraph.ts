@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ZaProposal } from './ZaProposal.js';
+import type { ZaAgentNode } from './ZaAgentNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,45 @@ import type {
 
 export namespace ZaStateGraph {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deploymentTimestamp'
     | 'edgeCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphVersion'
-    | 'lastDeployedAt'
+    | 'graphDigest'
+    | 'isActive'
     | 'nodeCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orchestratedProposals: ZaProposal.ObjectSet;
+    readonly deployingNode: $SingleLinkAccessor<ZaAgentNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeploymentTimestamp'
+     */
+    readonly deploymentTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +89,33 @@ export namespace ZaStateGraph {
     /**
      *   property status: active
      *
-     *   display name: 'GraphVersion'
+     *   display name: 'GraphDigest'
      */
-    readonly graphVersion: $PropType['string'] | undefined;
+    readonly graphDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastDeployedAt'
+     *   display name: 'IsActive'
      */
-    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'NodeCount'
      */
     readonly nodeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface ZaStateGraph extends $ObjectTypeDefinition {
     strictProps: ZaStateGraph.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaStateGraph';
-    description: 'The langgraph-clj StateGraph instance that orchestrates the za-actor coordination flow from proposal through governor censorship to materialized write.';
+    description: 'A langgraph-clj StateGraph instance deployed for the za-actor coordination substrate.';
     displayName: 'State Graph';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface ZaStateGraph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orchestratedProposals: $ObjectMetadata.Link<ZaProposal, true>;
+      deployingNode: $ObjectMetadata.Link<ZaAgentNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,21 @@ export interface ZaStateGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeploymentTimestamp'
+       */
+      deploymentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +230,33 @@ export interface ZaStateGraph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphVersion'
+       *   display name: 'GraphDigest'
        */
-      graphVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      graphDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastDeployedAt'
+       *   display name: 'IsActive'
        */
-      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'NodeCount'
        */
       nodeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

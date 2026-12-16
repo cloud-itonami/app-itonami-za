@@ -18,25 +18,39 @@ import type {
 
 export namespace ZaGovernorVerdict {
   export type PropertyKeys =
+    | 'admitted'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gatePassed'
     | 'governanceStatus'
-    | 'leaseValid'
-    | 'proposalId'
+    | 'ontologyVerificationState'
     | 'rejectionReason'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verdictAt';
+    | 'verdictDigest'
+    | 'verdictTimestamp';
 
   export interface Links {
-    readonly governedProposal: $SingleLinkAccessor<ZaProposal>;
+    readonly censoredProposals: ZaProposal.ObjectSet;
     readonly ledgerEntries: ZaAuditLedgerEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Admitted'
+     */
+    readonly admitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,33 +78,27 @@ export namespace ZaGovernorVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'GatePassed'
-     */
-    readonly gatePassed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LeaseValid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly leaseValid: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ProposalId'
-     */
-    readonly proposalId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RejectionReason'
      */
     readonly rejectionReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +114,15 @@ export namespace ZaGovernorVerdict {
     /**
      *   property status: active
      *
-     *   display name: 'VerdictAt'
+     *   display name: 'VerdictDigest'
      */
-    readonly verdictAt: $PropType['timestamp'] | undefined;
+    readonly verdictDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerdictTimestamp'
+     */
+    readonly verdictTimestamp: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +153,7 @@ export interface ZaGovernorVerdict extends $ObjectTypeDefinition {
     strictProps: ZaGovernorVerdict.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaGovernorVerdict';
-    description: "The independent censor's decision on a coordinator proposal; enforces the invariant that a proposal materializes only if the proposing agent holds the lease and the gate passes.";
+    description: 'The independent censor verdict on a coordinator proposal, enforcing the invariant that proposals materialize only if the proposing agent holds a valid lease.';
     displayName: 'Governor Verdict';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,31 @@ export interface ZaGovernorVerdict extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedProposal: $ObjectMetadata.Link<ZaProposal, false>;
+      censoredProposals: $ObjectMetadata.Link<ZaProposal, true>;
       ledgerEntries: $ObjectMetadata.Link<ZaAuditLedgerEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Admitted'
+       */
+      admitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,33 +214,27 @@ export interface ZaGovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GatePassed'
-       */
-      gatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LeaseValid'
+       *   display name: 'OntologyVerificationState'
        */
-      leaseValid: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ProposalId'
-       */
-      proposalId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RejectionReason'
        */
       rejectionReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,9 +250,15 @@ export interface ZaGovernorVerdict extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerdictAt'
+       *   display name: 'VerdictDigest'
        */
-      verdictAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      verdictDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerdictTimestamp'
+       */
+      verdictTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.ZaGovernorVerdict';
     status: 'ACTIVE';

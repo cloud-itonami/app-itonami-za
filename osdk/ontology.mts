@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-za under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objZaWorkUnit = defineObject({
-  apiName: "ZaWorkUnit",
-  displayName: "Work Unit",
-  pluralDisplayName: "Work Units",
-  description: "A discrete unit of agent work governed by a lease; represents a pending agent-write that the coordinator may propose to advance.",
+export const objZaAgentNode = defineObject({
+  apiName: "ZaAgentNode",
+  displayName: "Agent Node",
+  pluralDisplayName: "Agent Nodes",
+  description: "A registered agent node in the za coordination substrate that holds a lease and participates in the work graph.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workUnitName: str(),
-    targetPath: str(),
-    isProtected: bool(),
-    leaseExpiry: ts(),
-    priorityScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    nodeLabel: str(),
+    registrationTimestamp: ts(),
+    leaseActive: bool(),
+    heartbeatIntervalSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +154,24 @@ export const objZaProposal = defineObject({
   apiName: "ZaProposal",
   displayName: "Coordinator Proposal",
   pluralDisplayName: "Coordinator Proposals",
-  description: "A proposal emitted by the contained intelligence node (coordinator) to advance a specific pending agent-write; proposals are advisory only and never directly mutate state.",
+  description: "A proposal emitted by the coordinator intelligence node indicating which pending agent-write to advance next.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    proposedWorkUnitId: str(),
-    rationale: str(),
-    confidence: dbl(),
-    proposedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    proposalDigest: str(),
+    emissionTimestamp: ts(),
+    confidenceScore: dbl(),
+    targetWorkUnitId: str(),
+    isApproved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,67 +181,50 @@ export const objZaGovernorVerdict = defineObject({
   apiName: "ZaGovernorVerdict",
   displayName: "Governor Verdict",
   pluralDisplayName: "Governor Verdicts",
-  description: "The independent censor's decision on a coordinator proposal; enforces the invariant that a proposal materializes only if the proposing agent holds the lease and the gate passes.",
+  description: "The independent censor verdict on a coordinator proposal, enforcing the invariant that proposals materialize only if the proposing agent holds a valid lease.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    proposalId: str(),
-    gatePassed: bool(),
-    leaseValid: bool(),
-    verdictAt: ts(),
+    verdictDigest: str(),
+    verdictTimestamp: ts(),
+    admitted: bool(),
     rejectionReason: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objZaAuditLedgerEntry = defineObject({
-  apiName: "ZaAuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only record in the audit ledger capturing every proposal, verdict, and materialized write for full traceability.",
+export const objZaWorkUnit = defineObject({
+  apiName: "ZaWorkUnit",
+  displayName: "Work Unit",
+  pluralDisplayName: "Work Units",
+  description: "A discrete unit of agent work tracked in the za coordination substrate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    eventType: str(),
-    relatedEntityId: str(),
-    recordedAt: ts(),
-    payloadHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objZaAgentNode = defineObject({
-  apiName: "ZaAgentNode",
-  displayName: "Agent Node",
-  pluralDisplayName: "Agent Nodes",
-  description: "A deployed agent instance within the za-actor fleet that holds leases on work units and submits proposals through the coordination substrate.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nodeName: str(),
-    activeLeaseCount: int(),
-    lastHeartbeat: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    workLabel: str(),
+    priority: int(),
+    createdTimestamp: ts(),
+    completed: bool(),
+    estimatedDurationMs: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,73 +234,104 @@ export const objZaStateGraph = defineObject({
   apiName: "ZaStateGraph",
   displayName: "State Graph",
   pluralDisplayName: "State Graphs",
-  description: "The langgraph-clj StateGraph instance that orchestrates the za-actor coordination flow from proposal through governor censorship to materialized write.",
+  description: "A langgraph-clj StateGraph instance deployed for the za-actor coordination substrate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    graphVersion: str(),
+    graphDigest: str(),
+    deploymentTimestamp: ts(),
     nodeCount: int(),
     edgeCount: int(),
-    lastDeployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkUnitProposals = defineLink({
-  apiName: "workUnitProposals",
+export const objZaAuditLedgerEntry = defineObject({
+  apiName: "ZaAuditLedgerEntry",
+  displayName: "Audit Ledger Entry",
+  pluralDisplayName: "Audit Ledger Entrys",
+  description: "An append-only audit ledger entry recording governance events in the za coordination substrate.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    eventDigest: str(),
+    recordedTimestamp: ts(),
+    eventType: str(),
+    actorNodeId: str(),
+    immutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkProposesWorkUnit = defineLink({
+  apiName: "proposesWorkUnit",
   one: {
+    object: objZaProposal,
+    metadata: {
+      apiName: "targetedWorkUnits",
+      displayName: "targetedWorkUnits",
+      pluralDisplayName: "targetedWorkUnits",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objZaWorkUnit,
     metadata: {
-      apiName: "proposals",
-      displayName: "proposals",
-      pluralDisplayName: "proposals",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objZaProposal,
-    metadata: {
-      apiName: "workUnit",
-      displayName: "workUnit",
-      pluralDisplayName: "workUnit",
+      apiName: "proposingProposals",
+      displayName: "proposingProposals",
+      pluralDisplayName: "proposingProposals",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProposalGovernedVerdict = defineLink({
-  apiName: "proposalGovernedVerdict",
+export const linkCensorsProposal = defineLink({
+  apiName: "censorsProposal",
   one: {
-    object: objZaProposal,
-    metadata: {
-      apiName: "verdicts",
-      displayName: "verdicts",
-      pluralDisplayName: "verdicts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objZaGovernorVerdict,
     metadata: {
-      apiName: "governedProposal",
-      displayName: "governedProposal",
-      pluralDisplayName: "governedProposal",
+      apiName: "censoredProposals",
+      displayName: "censoredProposals",
+      pluralDisplayName: "censoredProposals",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objZaProposal,
+    metadata: {
+      apiName: "censoringVerdict",
+      displayName: "censoringVerdict",
+      pluralDisplayName: "censoringVerdict",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAgentNodeHoldsLease = defineLink({
-  apiName: "agentNodeHoldsLease",
+export const linkHoldsLeaseOnNode = defineLink({
+  apiName: "holdsLeaseOnNode",
   one: {
     object: objZaAgentNode,
     metadata: {
@@ -280,17 +344,40 @@ export const linkAgentNodeHoldsLease = defineLink({
   toMany: {
     object: objZaWorkUnit,
     metadata: {
-      apiName: "holdingAgent",
-      displayName: "holdingAgent",
-      pluralDisplayName: "holdingAgent",
+      apiName: "leasingNode",
+      displayName: "leasingNode",
+      pluralDisplayName: "leasingNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkVerdictRecordedInLedger = defineLink({
-  apiName: "verdictRecordedInLedger",
+export const linkDeploysStateGraph = defineLink({
+  apiName: "deploysStateGraph",
+  one: {
+    object: objZaAgentNode,
+    metadata: {
+      apiName: "deployedStateGraphs",
+      displayName: "deployedStateGraphs",
+      pluralDisplayName: "deployedStateGraphs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objZaStateGraph,
+    metadata: {
+      apiName: "deployingNode",
+      displayName: "deployingNode",
+      pluralDisplayName: "deployingNode",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRecordsLedgerEntry = defineLink({
+  apiName: "recordsLedgerEntry",
   one: {
     object: objZaGovernorVerdict,
     metadata: {
@@ -303,49 +390,91 @@ export const linkVerdictRecordedInLedger = defineLink({
   toMany: {
     object: objZaAuditLedgerEntry,
     metadata: {
-      apiName: "recordedVerdict",
-      displayName: "recordedVerdict",
-      pluralDisplayName: "recordedVerdict",
+      apiName: "recordedByVerdict",
+      displayName: "recordedByVerdict",
+      pluralDisplayName: "recordedByVerdict",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStateGraphOrchestrates = defineLink({
-  apiName: "stateGraphOrchestrates",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "zaActorZaCoordinationToRepositoryAnchor",
   one: {
-    object: objZaStateGraph,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "orchestratedProposals",
-      displayName: "orchestratedProposals",
-      pluralDisplayName: "orchestratedProposals",
+      apiName: "zaActorZaCoordinationGovernedRecords",
+      displayName: "zaActorZaCoordinationGovernedRecords",
+      pluralDisplayName: "zaActorZaCoordinationGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objZaProposal,
+    object: objZaAgentNode,
     metadata: {
-      apiName: "orchestratingGraph",
-      displayName: "orchestratingGraph",
-      pluralDisplayName: "orchestratingGraph",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "zaActorZaCoordinationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "zaActorZaCoordinationDomainItems",
+      displayName: "zaActorZaCoordinationDomainItems",
+      pluralDisplayName: "zaActorZaCoordinationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objZaAgentNode,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterAgentNode = defineCreateObjectAction({
+  objectType: objZaAgentNode,
+  apiName: "register-agent-node",
+  displayName: "Register Agent Node",
+  description: "Registers a new agent node in the za coordination substrate with lease and egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    nodeLabel: reqStr(),
+    registrationTimestamp: reqTs(),
+    leaseActive: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionEmitCoordinatorProposal = defineCreateObjectAction({
   objectType: objZaProposal,
   apiName: "emit-coordinator-proposal",
   displayName: "Emit Coordinator Proposal",
-  description: "Creates a new proposal on a pending ZaWorkUnit, proposing it for advancement through the governor gate.",
+  description: "Emits a new proposal from the coordinator intelligence node targeting a pending work unit.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    proposedWorkUnitId: reqStr(),
-    rationale: reqStr(),
-    confidence: reqDbl(),
+    proposalDigest: reqStr(),
+    emissionTimestamp: reqTs(),
+    confidenceScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,51 +487,13 @@ export const actionCensorProposalVerdict = defineCreateObjectAction({
   objectType: objZaGovernorVerdict,
   apiName: "censor-proposal-verdict",
   displayName: "Censor Proposal Verdict",
-  description: "Issues a governor verdict on a pending proposal, checking lease validity and gate passage.",
+  description: "Issues a governor verdict on a coordinator proposal, enforcing the lease invariant.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    proposalId: reqStr(),
-    gatePassed: reqBool(),
-    leaseValid: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objZaAuditLedgerEntry,
-  apiName: "append-audit-ledger-entry",
-  displayName: "Append Audit Ledger Entry",
-  description: "Appends a new immutable entry to the audit ledger recording a proposal, verdict, or materialized write event.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventType: reqStr(),
-    relatedEntityId: reqStr(),
-    recordedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterAgentNode = defineCreateObjectAction({
-  objectType: objZaAgentNode,
-  apiName: "register-agent-node",
-  displayName: "Register Agent Node",
-  description: "Registers a new agent node into the za-actor fleet and initializes its lease tracking.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    nodeName: reqStr(),
-    activeLeaseCount: reqInt(),
-    lastHeartbeat: reqTs(),
+    verdictDigest: reqStr(),
+    verdictTimestamp: reqTs(),
+    admitted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,13 +506,32 @@ export const actionDeployStateGraph = defineCreateObjectAction({
   objectType: objZaStateGraph,
   apiName: "deploy-state-graph",
   displayName: "Deploy State Graph",
-  description: "Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.",
+  description: "Deploys a new langgraph-clj StateGraph instance for the coordination substrate.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    graphVersion: reqStr(),
+    graphDigest: reqStr(),
+    deploymentTimestamp: reqTs(),
     nodeCount: reqInt(),
-    edgeCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAppendAuditLedgerEntry = defineCreateObjectAction({
+  objectType: objZaAuditLedgerEntry,
+  apiName: "append-audit-ledger-entry",
+  displayName: "Append Audit Ledger Entry",
+  description: "Appends an immutable entry to the append-only audit ledger recording a governance event.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    eventDigest: reqStr(),
+    recordedTimestamp: reqTs(),
+    eventType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
