@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ZaWorkUnit } from './ZaWorkUnit.js';
 import type { ZaGovernorVerdict } from './ZaGovernorVerdict.js';
-import type { ZaStateGraph } from './ZaStateGraph.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,31 +18,40 @@ import type {
 
 export namespace ZaProposal {
   export type PropertyKeys =
-    | 'confidence'
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'emissionTimestamp'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'proposedAt'
-    | 'proposedWorkUnitId'
-    | 'rationale'
+    | 'isApproved'
+    | 'ontologyVerificationState'
+    | 'proposalDigest'
+    | 'repositoryAnchorId'
+    | 'targetWorkUnitId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orchestratingGraph: $SingleLinkAccessor<ZaStateGraph>;
-    readonly verdicts: ZaGovernorVerdict.ObjectSet;
-    readonly workUnit: $SingleLinkAccessor<ZaWorkUnit>;
+    readonly censoringVerdict: $SingleLinkAccessor<ZaGovernorVerdict>;
+    readonly targetedWorkUnits: ZaWorkUnit.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Confidence'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidence: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConfidenceScore'
+     */
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +64,12 @@ export namespace ZaProposal {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmissionTimestamp'
+     */
+    readonly emissionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +91,33 @@ export namespace ZaProposal {
     /**
      *   property status: active
      *
-     *   display name: 'ProposedAt'
+     *   display name: 'IsApproved'
      */
-    readonly proposedAt: $PropType['timestamp'] | undefined;
+    readonly isApproved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProposedWorkUnitId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proposedWorkUnitId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Rationale'
+     *   display name: 'ProposalDigest'
      */
-    readonly rationale: $PropType['string'] | undefined;
+    readonly proposalDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetWorkUnitId'
+     */
+    readonly targetWorkUnitId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +160,7 @@ export interface ZaProposal extends $ObjectTypeDefinition {
     strictProps: ZaProposal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaProposal';
-    description: 'A proposal emitted by the contained intelligence node (coordinator) to advance a specific pending agent-write; proposals are advisory only and never directly mutate state.';
+    description: 'A proposal emitted by the coordinator intelligence node indicating which pending agent-write to advance next.';
     displayName: 'Coordinator Proposal';
     icon: {
       type: 'blueprint';
@@ -143,15 +169,14 @@ export interface ZaProposal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orchestratingGraph: $ObjectMetadata.Link<ZaStateGraph, false>;
-      verdicts: $ObjectMetadata.Link<ZaGovernorVerdict, true>;
-      workUnit: $ObjectMetadata.Link<ZaWorkUnit, false>;
+      censoringVerdict: $ObjectMetadata.Link<ZaGovernorVerdict, false>;
+      targetedWorkUnits: $ObjectMetadata.Link<ZaWorkUnit, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,9 +185,15 @@ export interface ZaProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Confidence'
+       *   display name: 'CanonicalTargetId'
        */
-      confidence: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConfidenceScore'
+       */
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,6 +206,12 @@ export interface ZaProposal extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmissionTimestamp'
+       */
+      emissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +233,33 @@ export interface ZaProposal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProposedAt'
+       *   display name: 'IsApproved'
        */
-      proposedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProposedWorkUnitId'
+       *   display name: 'OntologyVerificationState'
        */
-      proposedWorkUnitId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Rationale'
+       *   display name: 'ProposalDigest'
        */
-      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      proposalDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetWorkUnitId'
+       */
+      targetWorkUnitId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

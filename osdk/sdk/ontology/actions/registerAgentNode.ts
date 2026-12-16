@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerAgentNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activeLeaseCount: {
-      displayName: 'ActiveLeaseCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,22 +47,40 @@ export namespace registerAgentNode {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    heartbeatIntervalSeconds: {
+      displayName: 'HeartbeatIntervalSeconds';
       multiplicity: false;
       nullable: true;
+      type: 'integer';
+    };
+    leaseActive: {
+      displayName: 'LeaseActive';
+      multiplicity: false;
+      nullable: false;
       type: 'boolean';
     };
-    lastHeartbeat: {
-      displayName: 'LastHeartbeat';
+    nodeLabel: {
+      displayName: 'NodeLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    nodeName: {
-      displayName: 'NodeName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +98,10 @@ export namespace registerAgentNode {
   };
 
   /**
-   * Registers a new agent node into the za-actor fleet and initializes its lease tracking.
+   * Registers a new agent node in the za coordination substrate with lease and egress posture.
    */
   export interface Params {
-    readonly activeLeaseCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +113,17 @@ export namespace registerAgentNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly heartbeatIntervalSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly lastHeartbeat: ActionParam.PrimitiveType<'timestamp'>;
+    readonly leaseActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly nodeName: ActionParam.PrimitiveType<'string'>;
+    readonly nodeLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerAgentNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new agent node into the za-actor fleet and initializes its lease tracking.
+     * Registers a new agent node in the za coordination substrate with lease and egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerAgentNode.Params,
@@ -124,28 +148,31 @@ export namespace registerAgentNode {
 }
 
 /**
- * Registers a new agent node into the za-actor fleet and initializes its lease tracking.
+ * Registers a new agent node in the za coordination substrate with lease and egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} activeLeaseCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastHeartbeat
- * @param {ActionParam.PrimitiveType<"string">} nodeName
+ * @param {ActionParam.PrimitiveType<"integer">} [heartbeatIntervalSeconds]
+ * @param {ActionParam.PrimitiveType<"boolean">} leaseActive
+ * @param {ActionParam.PrimitiveType<"string">} nodeLabel
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerAgentNode extends ActionDefinition<registerAgentNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerAgentNode';
-    description: 'Registers a new agent node into the za-actor fleet and initializes its lease tracking.';
+    description: 'Registers a new agent node in the za coordination substrate with lease and egress posture.';
     displayName: 'Register Agent Node';
     modifiedEntities: {
       ZaAgentNode: {

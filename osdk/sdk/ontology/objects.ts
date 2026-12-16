@@ -1,3 +1,5 @@
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
 export { ZaAgentNode } from './objects/ZaAgentNode.js';
 export { ZaAuditLedgerEntry } from './objects/ZaAuditLedgerEntry.js';
 export { ZaGovernorVerdict } from './objects/ZaGovernorVerdict.js';

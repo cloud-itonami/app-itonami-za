@@ -2,7 +2,7 @@
   "actionTypes": {
     "append-audit-ledger-entry": {
       "apiName": "append-audit-ledger-entry",
-      "description": "Appends a new immutable entry to the audit ledger recording a proposal, verdict, or materialized write event.",
+      "description": "Appends an immutable entry to the append-only audit ledger recording a governance event.",
       "displayName": "Append Audit Ledger Entry",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "actorNodeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActorNodeId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -35,6 +53,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EventDigest",
           "required": true,
           "typeClasses": []
         },
@@ -109,31 +136,40 @@
             }
           }
         },
-        "payloadHash": {
+        "immutable": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Immutable",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayloadHash",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "recordedAt": {
+        "recordedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RecordedAt",
+          "displayName": "RecordedTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "relatedEntityId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RelatedEntityId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "censor-proposal-verdict": {
       "apiName": "censor-proposal-verdict",
-      "description": "Issues a governor verdict on a pending proposal, checking lease validity and gate passage.",
+      "description": "Issues a governor verdict on a coordinator proposal, enforcing the lease invariant.",
       "displayName": "Censor Proposal Verdict",
       "operations": [
         {
@@ -169,6 +205,24 @@
         }
       ],
       "parameters": {
+        "admitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Admitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -223,15 +277,6 @@
             }
           }
         },
-        "gatePassed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "GatePassed",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -267,22 +312,13 @@
             }
           }
         },
-        "leaseValid": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "LeaseValid",
-          "required": true,
-          "typeClasses": []
-        },
-        "proposalId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProposalId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "rejectionReason": {
@@ -291,6 +327,15 @@
           },
           "description": "",
           "displayName": "RejectionReason",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -312,13 +357,22 @@
           "required": true,
           "typeClasses": []
         },
-        "verdictAt": {
+        "verdictDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerdictDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "verdictTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "VerdictAt",
-          "required": false,
+          "displayName": "VerdictTimestamp",
+          "required": true,
           "typeClasses": []
         }
       },
@@ -327,7 +381,7 @@
     },
     "deploy-state-graph": {
       "apiName": "deploy-state-graph",
-      "description": "Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow.",
+      "description": "Deploys a new langgraph-clj StateGraph instance for the coordination substrate.",
       "displayName": "Deploy State Graph",
       "operations": [
         {
@@ -336,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -345,13 +408,22 @@
           "required": true,
           "typeClasses": []
         },
+        "deploymentTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeploymentTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
         "edgeCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "EdgeCount",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -434,21 +506,21 @@
             }
           }
         },
-        "graphVersion": {
+        "graphDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GraphVersion",
+          "displayName": "GraphDigest",
           "required": true,
           "typeClasses": []
         },
-        "lastDeployedAt": {
+        "isActive": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastDeployedAt",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
@@ -459,6 +531,24 @@
           "description": "",
           "displayName": "NodeCount",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -485,7 +575,7 @@
     },
     "emit-coordinator-proposal": {
       "apiName": "emit-coordinator-proposal",
-      "description": "Creates a new proposal on a pending ZaWorkUnit, proposing it for advancement through the governor gate.",
+      "description": "Emits a new proposal from the coordinator intelligence node targeting a pending work unit.",
       "displayName": "Emit Coordinator Proposal",
       "operations": [
         {
@@ -494,12 +584,21 @@
         }
       ],
       "parameters": {
-        "confidence": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "confidenceScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "Confidence",
+          "displayName": "ConfidenceScore",
           "required": true,
           "typeClasses": []
         },
@@ -518,6 +617,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "emissionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EmissionTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -592,31 +700,49 @@
             }
           }
         },
-        "proposedAt": {
+        "isApproved": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "ProposedAt",
+          "displayName": "IsApproved",
           "required": false,
           "typeClasses": []
         },
-        "proposedWorkUnitId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProposedWorkUnitId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "proposalDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProposalDigest",
           "required": true,
           "typeClasses": []
         },
-        "rationale": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Rationale",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "targetWorkUnitId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetWorkUnitId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -643,7 +769,7 @@
     },
     "register-agent-node": {
       "apiName": "register-agent-node",
-      "description": "Registers a new agent node into the za-actor fleet and initializes its lease tracking.",
+      "description": "Registers a new agent node in the za coordination substrate with lease and egress posture.",
       "displayName": "Register Agent Node",
       "operations": [
         {
@@ -652,13 +778,13 @@
         }
       ],
       "parameters": {
-        "activeLeaseCount": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ActiveLeaseCount",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -750,31 +876,58 @@
             }
           }
         },
-        "isActive": {
+        "heartbeatIntervalSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "HeartbeatIntervalSeconds",
+          "required": false,
+          "typeClasses": []
+        },
+        "leaseActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastHeartbeat": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastHeartbeat",
+          "displayName": "LeaseActive",
           "required": true,
           "typeClasses": []
         },
-        "nodeName": {
+        "nodeLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "NodeName",
+          "displayName": "NodeLabel",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -802,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-za under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ZaAgentNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -924,8 +1069,34 @@
           "apiName": "leasedWorkUnits",
           "cardinality": "MANY",
           "displayName": "leasedWorkUnits",
-          "linkTypeRid": "ri.ZaAgentNode.agent-node-holds-lease.ZaWorkUnit",
+          "linkTypeRid": "ri.ZaAgentNode.holds-lease-on-node.ZaWorkUnit",
           "objectTypeApiName": "ZaWorkUnit",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "deployedStateGraphs",
+          "cardinality": "MANY",
+          "displayName": "deployedStateGraphs",
+          "linkTypeRid": "ri.ZaAgentNode.deploys-state-graph.ZaStateGraph",
+          "objectTypeApiName": "ZaStateGraph",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.za-actor-za-coordination-to-repository-anchor.ZaAgentNode",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.za-actor-za-coordination-to-canonical-parent.ZaAgentNode",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -933,7 +1104,7 @@
         "aliases": [],
         "apiName": "ZaAgentNode",
         "datasources": [],
-        "description": "A deployed agent instance within the za-actor fleet that holds leases on work units and submits proposals through the coordination substrate.",
+        "description": "A registered agent node in the za coordination substrate that holds a lease and participates in the work graph.",
         "displayName": "Agent Node",
         "icon": {
           "color": "#2D72D2",
@@ -943,12 +1114,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activeLeaseCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ActiveLeaseCount",
-            "rid": "ri.ZaAgentNode.activeLeaseCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaAgentNode.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1015,36 +1186,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "heartbeatIntervalSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "HeartbeatIntervalSeconds",
+            "rid": "ri.ZaAgentNode.heartbeatIntervalSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "leaseActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.ZaAgentNode.isActive",
+            "displayName": "LeaseActive",
+            "rid": "ri.ZaAgentNode.leaseActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHeartbeat": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastHeartbeat",
-            "rid": "ri.ZaAgentNode.lastHeartbeat",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "nodeName": {
+          "nodeLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NodeName",
-            "rid": "ri.ZaAgentNode.nodeName",
+            "displayName": "NodeLabel",
+            "rid": "ri.ZaAgentNode.nodeLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaAgentNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ZaAgentNode.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaAgentNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1085,7 +1292,7 @@
     "ZaAuditLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1094,11 +1301,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "recordedVerdict",
+          "apiName": "recordedByVerdict",
           "cardinality": "ONE",
-          "displayName": "recordedVerdict",
+          "displayName": "recordedByVerdict",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ZaGovernorVerdict.verdict-recorded-in-ledger.ZaAuditLedgerEntry",
+          "linkTypeRid": "ri.ZaGovernorVerdict.records-ledger-entry.ZaAuditLedgerEntry",
           "objectTypeApiName": "ZaGovernorVerdict",
           "status": "ACTIVE"
         }
@@ -1107,7 +1314,7 @@
         "aliases": [],
         "apiName": "ZaAuditLedgerEntry",
         "datasources": [],
-        "description": "An append-only record in the audit ledger capturing every proposal, verdict, and materialized write for full traceability.",
+        "description": "An append-only audit ledger entry recording governance events in the za coordination substrate.",
         "displayName": "Audit Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1117,6 +1324,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "actorNodeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ActorNodeId",
+            "rid": "ri.ZaAuditLedgerEntry.actorNodeId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaAuditLedgerEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1147,6 +1378,18 @@
             },
             "displayName": "EntityId",
             "rid": "ri.ZaAuditLedgerEntry.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "eventDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EventDigest",
+            "rid": "ri.ZaAuditLedgerEntry.eventDigest",
             "status": {
               "type": "active"
             },
@@ -1189,36 +1432,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadHash": {
+          "immutable": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PayloadHash",
-            "rid": "ri.ZaAuditLedgerEntry.payloadHash",
+            "displayName": "Immutable",
+            "rid": "ri.ZaAuditLedgerEntry.immutable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordedAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaAuditLedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RecordedAt",
-            "rid": "ri.ZaAuditLedgerEntry.recordedAt",
+            "displayName": "RecordedTimestamp",
+            "rid": "ri.ZaAuditLedgerEntry.recordedTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "relatedEntityId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RelatedEntityId",
-            "rid": "ri.ZaAuditLedgerEntry.relatedEntityId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaAuditLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1259,7 +1514,7 @@
     "ZaGovernorVerdict": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1268,11 +1523,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedProposal",
-          "cardinality": "ONE",
-          "displayName": "governedProposal",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ZaProposal.proposal-governed-verdict.ZaGovernorVerdict",
+          "apiName": "censoredProposals",
+          "cardinality": "MANY",
+          "displayName": "censoredProposals",
+          "linkTypeRid": "ri.ZaGovernorVerdict.censors-proposal.ZaProposal",
           "objectTypeApiName": "ZaProposal",
           "status": "ACTIVE"
         },
@@ -1280,7 +1534,7 @@
           "apiName": "ledgerEntries",
           "cardinality": "MANY",
           "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.ZaGovernorVerdict.verdict-recorded-in-ledger.ZaAuditLedgerEntry",
+          "linkTypeRid": "ri.ZaGovernorVerdict.records-ledger-entry.ZaAuditLedgerEntry",
           "objectTypeApiName": "ZaAuditLedgerEntry",
           "status": "ACTIVE"
         }
@@ -1289,7 +1543,7 @@
         "aliases": [],
         "apiName": "ZaGovernorVerdict",
         "datasources": [],
-        "description": "The independent censor's decision on a coordinator proposal; enforces the invariant that a proposal materializes only if the proposing agent holds the lease and the gate passes.",
+        "description": "The independent censor verdict on a coordinator proposal, enforcing the invariant that proposals materialize only if the proposing agent holds a valid lease.",
         "displayName": "Governor Verdict",
         "icon": {
           "color": "#2D72D2",
@@ -1299,6 +1553,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "admitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Admitted",
+            "rid": "ri.ZaGovernorVerdict.admitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaGovernorVerdict.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1347,18 +1625,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gatePassed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "GatePassed",
-            "rid": "ri.ZaGovernorVerdict.gatePassed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1371,24 +1637,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "leaseValid": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "LeaseValid",
-            "rid": "ri.ZaGovernorVerdict.leaseValid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "proposalId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProposalId",
-            "rid": "ri.ZaGovernorVerdict.proposalId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaGovernorVerdict.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1401,6 +1655,18 @@
             },
             "displayName": "RejectionReason",
             "rid": "ri.ZaGovernorVerdict.rejectionReason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaGovernorVerdict.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1431,12 +1697,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "verdictAt": {
+          "verdictDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VerdictDigest",
+            "rid": "ri.ZaGovernorVerdict.verdictDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verdictTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "VerdictAt",
-            "rid": "ri.ZaGovernorVerdict.verdictAt",
+            "displayName": "VerdictTimestamp",
+            "rid": "ri.ZaGovernorVerdict.verdictTimestamp",
             "status": {
               "type": "active"
             },
@@ -1453,7 +1731,7 @@
     "ZaProposal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1462,29 +1740,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "workUnit",
-          "cardinality": "ONE",
-          "displayName": "workUnit",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ZaWorkUnit.work-unit-proposals.ZaProposal",
+          "apiName": "targetedWorkUnits",
+          "cardinality": "MANY",
+          "displayName": "targetedWorkUnits",
+          "linkTypeRid": "ri.ZaProposal.proposes-work-unit.ZaWorkUnit",
           "objectTypeApiName": "ZaWorkUnit",
           "status": "ACTIVE"
         },
         {
-          "apiName": "verdicts",
-          "cardinality": "MANY",
-          "displayName": "verdicts",
-          "linkTypeRid": "ri.ZaProposal.proposal-governed-verdict.ZaGovernorVerdict",
-          "objectTypeApiName": "ZaGovernorVerdict",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "orchestratingGraph",
+          "apiName": "censoringVerdict",
           "cardinality": "ONE",
-          "displayName": "orchestratingGraph",
+          "displayName": "censoringVerdict",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ZaStateGraph.state-graph-orchestrates.ZaProposal",
-          "objectTypeApiName": "ZaStateGraph",
+          "linkTypeRid": "ri.ZaGovernorVerdict.censors-proposal.ZaProposal",
+          "objectTypeApiName": "ZaGovernorVerdict",
           "status": "ACTIVE"
         }
       ],
@@ -1492,7 +1761,7 @@
         "aliases": [],
         "apiName": "ZaProposal",
         "datasources": [],
-        "description": "A proposal emitted by the contained intelligence node (coordinator) to advance a specific pending agent-write; proposals are advisory only and never directly mutate state.",
+        "description": "A proposal emitted by the coordinator intelligence node indicating which pending agent-write to advance next.",
         "displayName": "Coordinator Proposal",
         "icon": {
           "color": "#2D72D2",
@@ -1502,12 +1771,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "confidence": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaProposal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "confidenceScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "Confidence",
-            "rid": "ri.ZaProposal.confidence",
+            "displayName": "ConfidenceScore",
+            "rid": "ri.ZaProposal.confidenceScore",
             "status": {
               "type": "active"
             },
@@ -1532,6 +1813,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ZaProposal.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "emissionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EmissionTimestamp",
+            "rid": "ri.ZaProposal.emissionTimestamp",
             "status": {
               "type": "active"
             },
@@ -1574,36 +1867,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedAt": {
+          "isApproved": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "ProposedAt",
-            "rid": "ri.ZaProposal.proposedAt",
+            "displayName": "IsApproved",
+            "rid": "ri.ZaProposal.isApproved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "proposedWorkUnitId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProposedWorkUnitId",
-            "rid": "ri.ZaProposal.proposedWorkUnitId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaProposal.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rationale": {
+          "proposalDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Rationale",
-            "rid": "ri.ZaProposal.rationale",
+            "displayName": "ProposalDigest",
+            "rid": "ri.ZaProposal.proposalDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaProposal.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetWorkUnitId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetWorkUnitId",
+            "rid": "ri.ZaProposal.targetWorkUnitId",
             "status": {
               "type": "active"
             },
@@ -1644,7 +1961,7 @@
     "ZaStateGraph": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1653,11 +1970,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "orchestratedProposals",
-          "cardinality": "MANY",
-          "displayName": "orchestratedProposals",
-          "linkTypeRid": "ri.ZaStateGraph.state-graph-orchestrates.ZaProposal",
-          "objectTypeApiName": "ZaProposal",
+          "apiName": "deployingNode",
+          "cardinality": "ONE",
+          "displayName": "deployingNode",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ZaAgentNode.deploys-state-graph.ZaStateGraph",
+          "objectTypeApiName": "ZaAgentNode",
           "status": "ACTIVE"
         }
       ],
@@ -1665,7 +1983,7 @@
         "aliases": [],
         "apiName": "ZaStateGraph",
         "datasources": [],
-        "description": "The langgraph-clj StateGraph instance that orchestrates the za-actor coordination flow from proposal through governor censorship to materialized write.",
+        "description": "A langgraph-clj StateGraph instance deployed for the za-actor coordination substrate.",
         "displayName": "State Graph",
         "icon": {
           "color": "#2D72D2",
@@ -1675,12 +1993,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaStateGraph.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.ZaStateGraph.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deploymentTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeploymentTimestamp",
+            "rid": "ri.ZaStateGraph.deploymentTimestamp",
             "status": {
               "type": "active"
             },
@@ -1747,24 +2089,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphVersion": {
+          "graphDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GraphVersion",
-            "rid": "ri.ZaStateGraph.graphVersion",
+            "displayName": "GraphDigest",
+            "rid": "ri.ZaStateGraph.graphDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastDeployedAt": {
+          "isActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastDeployedAt",
-            "rid": "ri.ZaStateGraph.lastDeployedAt",
+            "displayName": "IsActive",
+            "rid": "ri.ZaStateGraph.isActive",
             "status": {
               "type": "active"
             },
@@ -1777,6 +2119,30 @@
             },
             "displayName": "NodeCount",
             "rid": "ri.ZaStateGraph.nodeCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaStateGraph.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaStateGraph.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1817,7 +2183,7 @@
     "ZaWorkUnit": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1826,19 +2192,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "proposals",
-          "cardinality": "MANY",
-          "displayName": "proposals",
-          "linkTypeRid": "ri.ZaWorkUnit.work-unit-proposals.ZaProposal",
+          "apiName": "proposingProposals",
+          "cardinality": "ONE",
+          "displayName": "proposingProposals",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ZaProposal.proposes-work-unit.ZaWorkUnit",
           "objectTypeApiName": "ZaProposal",
           "status": "ACTIVE"
         },
         {
-          "apiName": "holdingAgent",
+          "apiName": "leasingNode",
           "cardinality": "ONE",
-          "displayName": "holdingAgent",
+          "displayName": "leasingNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ZaAgentNode.agent-node-holds-lease.ZaWorkUnit",
+          "linkTypeRid": "ri.ZaAgentNode.holds-lease-on-node.ZaWorkUnit",
           "objectTypeApiName": "ZaAgentNode",
           "status": "ACTIVE"
         }
@@ -1847,7 +2214,7 @@
         "aliases": [],
         "apiName": "ZaWorkUnit",
         "datasources": [],
-        "description": "A discrete unit of agent work governed by a lease; represents a pending agent-write that the coordinator may propose to advance.",
+        "description": "A discrete unit of agent work tracked in the za coordination substrate.",
         "displayName": "Work Unit",
         "icon": {
           "color": "#2D72D2",
@@ -1857,12 +2224,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ZaWorkUnit.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Completed",
+            "rid": "ri.ZaWorkUnit.completed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.ZaWorkUnit.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedTimestamp",
+            "rid": "ri.ZaWorkUnit.createdTimestamp",
             "status": {
               "type": "active"
             },
@@ -1893,6 +2296,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "estimatedDurationMs": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EstimatedDurationMs",
+            "rid": "ri.ZaWorkUnit.estimatedDurationMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1917,48 +2332,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isProtected": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsProtected",
-            "rid": "ri.ZaWorkUnit.isProtected",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "leaseExpiry": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LeaseExpiry",
-            "rid": "ri.ZaWorkUnit.leaseExpiry",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "priorityScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "PriorityScore",
-            "rid": "ri.ZaWorkUnit.priorityScore",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "targetPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetPath",
-            "rid": "ri.ZaWorkUnit.targetPath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ZaWorkUnit.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "priority": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "Priority",
+            "rid": "ri.ZaWorkUnit.priority",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ZaWorkUnit.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1989,12 +2392,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workUnitName": {
+          "workLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WorkUnitName",
-            "rid": "ri.ZaWorkUnit.workUnitName",
+            "displayName": "WorkLabel",
+            "rid": "ri.ZaWorkUnit.workLabel",
             "status": {
               "type": "active"
             },
@@ -2007,54 +2410,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "zaActorZaCoordinationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "zaActorZaCoordinationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.za-actor-za-coordination-to-repository-anchor.ZaAgentNode",
+          "objectTypeApiName": "ZaAgentNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "zaActorZaCoordinationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "zaActorZaCoordinationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.za-actor-za-coordination-to-canonical-parent.ZaAgentNode",
+          "objectTypeApiName": "ZaAgentNode",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiZa",
-    "description": "Models the sealed za-actor coordination substrate where a contained intelligence node proposes agent-writes that are censored by an independent governor, enforced via lease-based work-unit governance",
+    "description": "Ontology for the sealed za-actor coordination substrate where a contained intelligence node proposes work and an independent governor censors proposals before execution.",
     "displayName": "Za Actor Coordination Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-za-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

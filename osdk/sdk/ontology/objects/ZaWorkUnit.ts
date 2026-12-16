@@ -18,31 +18,52 @@ import type {
 
 export namespace ZaWorkUnit {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completed'
     | 'createdAt'
+    | 'createdTimestamp'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedDurationMs'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProtected'
-    | 'leaseExpiry'
-    | 'priorityScore'
-    | 'targetPath'
+    | 'ontologyVerificationState'
+    | 'priority'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workUnitName';
+    | 'workLabel';
 
   export interface Links {
-    readonly holdingAgent: $SingleLinkAccessor<ZaAgentNode>;
-    readonly proposals: ZaProposal.ObjectSet;
+    readonly leasingNode: $SingleLinkAccessor<ZaAgentNode>;
+    readonly proposingProposals: $SingleLinkAccessor<ZaProposal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Completed'
+     */
+    readonly completed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedTimestamp'
+     */
+    readonly createdTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +79,12 @@ export namespace ZaWorkUnit {
     /**
      *   property status: active
      *
+     *   display name: 'EstimatedDurationMs'
+     */
+    readonly estimatedDurationMs: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,27 +97,21 @@ export namespace ZaWorkUnit {
     /**
      *   property status: active
      *
-     *   display name: 'IsProtected'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isProtected: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LeaseExpiry'
+     *   display name: 'Priority'
      */
-    readonly leaseExpiry: $PropType['timestamp'] | undefined;
+    readonly priority: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PriorityScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly priorityScore: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetPath'
-     */
-    readonly targetPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +127,9 @@ export namespace ZaWorkUnit {
     /**
      *   property status: active
      *
-     *   display name: 'WorkUnitName'
+     *   display name: 'WorkLabel'
      */
-    readonly workUnitName: $PropType['string'] | undefined;
+    readonly workLabel: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +160,7 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
     strictProps: ZaWorkUnit.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaWorkUnit';
-    description: 'A discrete unit of agent work governed by a lease; represents a pending agent-write that the coordinator may propose to advance.';
+    description: 'A discrete unit of agent work tracked in the za coordination substrate.';
     displayName: 'Work Unit';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      holdingAgent: $ObjectMetadata.Link<ZaAgentNode, false>;
-      proposals: $ObjectMetadata.Link<ZaProposal, true>;
+      leasingNode: $ObjectMetadata.Link<ZaAgentNode, false>;
+      proposingProposals: $ObjectMetadata.Link<ZaProposal, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,27 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Completed'
+       */
+      completed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedTimestamp'
+       */
+      createdTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,6 +221,12 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstimatedDurationMs'
+       */
+      estimatedDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,27 +239,21 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProtected'
+       *   display name: 'OntologyVerificationState'
        */
-      isProtected: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LeaseExpiry'
+       *   display name: 'Priority'
        */
-      leaseExpiry: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      priority: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PriorityScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      priorityScore: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetPath'
-       */
-      targetPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,9 +269,9 @@ export interface ZaWorkUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkUnitName'
+       *   display name: 'WorkLabel'
        */
-      workUnitName: $PropertyDef<'string', 'nullable', 'single'>;
+      workLabel: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ZaWorkUnit';
     status: 'ACTIVE';

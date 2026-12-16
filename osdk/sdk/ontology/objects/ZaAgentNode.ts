@@ -2,6 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ZaWorkUnit } from './ZaWorkUnit.js';
+import type { ZaStateGraph } from './ZaStateGraph.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +20,35 @@ import type {
 
 export namespace ZaAgentNode {
   export type PropertyKeys =
-    | 'activeLeaseCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastHeartbeat'
-    | 'nodeName'
+    | 'heartbeatIntervalSeconds'
+    | 'leaseActive'
+    | 'nodeLabel'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deployedStateGraphs: ZaStateGraph.ObjectSet;
     readonly leasedWorkUnits: ZaWorkUnit.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveLeaseCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeLeaseCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,39 @@ export namespace ZaAgentNode {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'HeartbeatIntervalSeconds'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly heartbeatIntervalSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastHeartbeat'
+     *   display name: 'LeaseActive'
      */
-    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    readonly leaseActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NodeName'
+     *   display name: 'NodeLabel'
      */
-    readonly nodeName: $PropType['string'] | undefined;
+    readonly nodeLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +157,7 @@ export interface ZaAgentNode extends $ObjectTypeDefinition {
     strictProps: ZaAgentNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaAgentNode';
-    description: 'A deployed agent instance within the za-actor fleet that holds leases on work units and submits proposals through the coordination substrate.';
+    description: 'A registered agent node in the za coordination substrate that holds a lease and participates in the work graph.';
     displayName: 'Agent Node';
     icon: {
       type: 'blueprint';
@@ -139,13 +166,16 @@ export interface ZaAgentNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deployedStateGraphs: $ObjectMetadata.Link<ZaStateGraph, true>;
       leasedWorkUnits: $ObjectMetadata.Link<ZaWorkUnit, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +184,9 @@ export interface ZaAgentNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveLeaseCount'
+       *   display name: 'CanonicalTargetId'
        */
-      activeLeaseCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +220,39 @@ export interface ZaAgentNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'HeartbeatIntervalSeconds'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      heartbeatIntervalSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastHeartbeat'
+       *   display name: 'LeaseActive'
        */
-      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      leaseActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NodeName'
+       *   display name: 'NodeLabel'
        */
-      nodeName: $PropertyDef<'string', 'nullable', 'single'>;
+      nodeLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.zaactorcoordination.ontology
+(ontology cloud.itonami.zaactorzacoordination.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-za")
-  (:iri-base "https://itonami.cloud/ns/za-actor-coordination#")
+  (:iri-base "https://itonami.cloud/ns/za-actor-za-coordination#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :za-actor-coordination/ZaWorkUnit
+  (class :za-actor-za-coordination/ZaAgentNode
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/workUnitName :za-actor-coordination/targetPath :za-actor-coordination/isProtected :za-actor-coordination/leaseExpiry :za-actor-coordination/priorityScore])
-    (:invariant "A work unit may only be advanced if the proposing agent holds a valid, unexpired lease and the governor gate passes.")
-    (:meaning "governed-work-unit"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/nodeLabel :za-actor-za-coordination/registrationTimestamp :za-actor-za-coordination/leaseActive :za-actor-za-coordination/heartbeatIntervalSeconds])
+    (:invariant "A proposal materializes only if the proposing agent holds a valid lease at verdict time.")
+    (:meaning "governor"))
 
-  (class :za-actor-coordination/ZaProposal
+  (class :za-actor-za-coordination/ZaProposal
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/proposedWorkUnitId :za-actor-coordination/rationale :za-actor-coordination/confidence :za-actor-coordination/proposedAt])
-    (:invariant "A proposal is advisory only; it never directly mutates state and must pass through the independent governor before materialization.")
-    (:meaning "advisory-proposal"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/proposalDigest :za-actor-za-coordination/emissionTimestamp :za-actor-za-coordination/confidenceScore :za-actor-za-coordination/targetWorkUnitId :za-actor-za-coordination/isApproved])
+    (:invariant "Audit ledger entries are append-only and immutable once recorded.")
+    (:meaning "audit"))
 
-  (class :za-actor-coordination/ZaGovernorVerdict
+  (class :za-actor-za-coordination/ZaGovernorVerdict
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/proposalId :za-actor-coordination/gatePassed :za-actor-coordination/leaseValid :za-actor-coordination/verdictAt :za-actor-coordination/rejectionReason])
-    (:invariant "The governor is independent of the coordinator; no proposal materializes without a passing verdict from this censor.")
-    (:meaning "independent-censor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/verdictDigest :za-actor-za-coordination/verdictTimestamp :za-actor-za-coordination/admitted :za-actor-za-coordination/rejectionReason])
+    (:invariant "Egress is permitted only when the Green-Cross ADR-2608130100 posture flag is true.")
+    (:meaning "security"))
 
-  (class :za-actor-coordination/ZaAuditLedgerEntry
+  (class :za-actor-za-coordination/ZaWorkUnit
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/eventType :za-actor-coordination/relatedEntityId :za-actor-coordination/recordedAt :za-actor-coordination/payloadHash])
-    (:invariant "Ledger entries are append-only and immutable; once written they are never modified or deleted.")
-    (:meaning "append-only-ledger"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/workLabel :za-actor-za-coordination/priority :za-actor-za-coordination/createdTimestamp :za-actor-za-coordination/completed :za-actor-za-coordination/estimatedDurationMs])
+    (:invariant "Each proposal is bound to its SHA-256 digest to prevent tampering between emission and verdict.")
+    (:meaning "integrity"))
 
-  (class :za-actor-coordination/ZaAgentNode
+  (class :za-actor-za-coordination/ZaStateGraph
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/nodeName :za-actor-coordination/activeLeaseCount :za-actor-coordination/lastHeartbeat :za-actor-coordination/isActive])
-    (:invariant "An agent node may hold at most one lease per work unit at any given time; concurrent lease requests are rejected.")
-    (:meaning "leased-agent"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/graphDigest :za-actor-za-coordination/deploymentTimestamp :za-actor-za-coordination/nodeCount :za-actor-za-coordination/edgeCount :za-actor-za-coordination/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A langgraph-clj StateGraph instance deployed for the za-actor coordination substrate."))
 
-  (class :za-actor-coordination/ZaStateGraph
+  (class :za-actor-za-coordination/ZaAuditLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:za-actor-coordination/DomainGovernedArtifact])
-    (:primary-key :za-actor-coordination/entityId)
-    (:required [:za-actor-coordination/entityId :za-actor-coordination/graphVersion :za-actor-coordination/nodeCount :za-actor-coordination/edgeCount :za-actor-coordination/lastDeployedAt])
-    (:invariant "The state graph defines the deterministic flow from proposal intake through governor censorship to materialized write; no step may be skippe")
-    (:meaning "coordination-orchestrator"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :za-actor-za-coordination/entityId)
+    (:required [:za-actor-za-coordination/entityId :za-actor-za-coordination/eventDigest :za-actor-za-coordination/recordedTimestamp :za-actor-za-coordination/eventType :za-actor-za-coordination/actorNodeId :za-actor-za-coordination/immutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit ledger entry recording governance events in the za coordination substrate."))
 
-  (relation :za-actor-coordination/workUnitProposals
-    (:from :za-actor-coordination/ZaWorkUnit)
-    (:to :za-actor-coordination/ZaProposal)
-    (:foreign-key :za-actor-coordination/entityId))
+  (relation :za-actor-za-coordination/proposesWorkUnit
+    (:from :za-actor-za-coordination/ZaProposal)
+    (:to :za-actor-za-coordination/ZaWorkUnit)
+    (:foreign-key :za-actor-za-coordination/entityId))
 
-  (relation :za-actor-coordination/proposalGovernedVerdict
-    (:from :za-actor-coordination/ZaProposal)
-    (:to :za-actor-coordination/ZaGovernorVerdict)
-    (:foreign-key :za-actor-coordination/entityId))
+  (relation :za-actor-za-coordination/censorsProposal
+    (:from :za-actor-za-coordination/ZaGovernorVerdict)
+    (:to :za-actor-za-coordination/ZaProposal)
+    (:foreign-key :za-actor-za-coordination/entityId))
 
-  (relation :za-actor-coordination/agentNodeHoldsLease
-    (:from :za-actor-coordination/ZaAgentNode)
-    (:to :za-actor-coordination/ZaWorkUnit)
-    (:foreign-key :za-actor-coordination/entityId))
+  (relation :za-actor-za-coordination/holdsLeaseOnNode
+    (:from :za-actor-za-coordination/ZaAgentNode)
+    (:to :za-actor-za-coordination/ZaWorkUnit)
+    (:foreign-key :za-actor-za-coordination/entityId))
 
-  (relation :za-actor-coordination/verdictRecordedInLedger
-    (:from :za-actor-coordination/ZaGovernorVerdict)
-    (:to :za-actor-coordination/ZaAuditLedgerEntry)
-    (:foreign-key :za-actor-coordination/entityId))
+  (relation :za-actor-za-coordination/deploysStateGraph
+    (:from :za-actor-za-coordination/ZaAgentNode)
+    (:to :za-actor-za-coordination/ZaStateGraph)
+    (:foreign-key :za-actor-za-coordination/entityId))
 
-  (relation :za-actor-coordination/stateGraphOrchestrates
-    (:from :za-actor-coordination/ZaStateGraph)
-    (:to :za-actor-coordination/ZaProposal)
-    (:foreign-key :za-actor-coordination/entityId))
+  (relation :za-actor-za-coordination/recordsLedgerEntry
+    (:from :za-actor-za-coordination/ZaGovernorVerdict)
+    (:to :za-actor-za-coordination/ZaAuditLedgerEntry)
+    (:foreign-key :za-actor-za-coordination/entityId))
 
-  (action :za-actor-coordination/emit-coordinator-proposal
-    (:target :za-actor-coordination/ZaProposal)
+  (cross-relation :za-actor-za-coordination/zaActorZaCoordinationToRepositoryAnchor
+    (:from :za-actor-za-coordination/ZaAgentNode)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :za-actor-za-coordination/repositoryAnchorId))
+
+  (cross-relation :za-actor-za-coordination/zaActorZaCoordinationToCanonicalParent
+    (:from :za-actor-za-coordination/ZaAgentNode)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :za-actor-za-coordination/canonicalTargetId))
+
+  (action :za-actor-za-coordination/register-agent-node
+    (:target :za-actor-za-coordination/ZaAgentNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new proposal on a pending ZaWorkUnit, proposing it for advancement through the governor gate."))
+    (:meaning "Registers a new agent node in the za coordination substrate with lease and egress posture."))
 
-  (action :za-actor-coordination/censor-proposal-verdict
-    (:target :za-actor-coordination/ZaGovernorVerdict)
+  (action :za-actor-za-coordination/emit-coordinator-proposal
+    (:target :za-actor-za-coordination/ZaProposal)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issues a governor verdict on a pending proposal, checking lease validity and gate passage."))
+    (:meaning "Emits a new proposal from the coordinator intelligence node targeting a pending work unit."))
 
-  (action :za-actor-coordination/append-audit-ledger-entry
-    (:target :za-actor-coordination/ZaAuditLedgerEntry)
+  (action :za-actor-za-coordination/censor-proposal-verdict
+    (:target :za-actor-za-coordination/ZaGovernorVerdict)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Appends a new immutable entry to the audit ledger recording a proposal, verdict, or materialized write event."))
+    (:meaning "Issues a governor verdict on a coordinator proposal, enforcing the lease invariant."))
 
-  (action :za-actor-coordination/register-agent-node
-    (:target :za-actor-coordination/ZaAgentNode)
+  (action :za-actor-za-coordination/deploy-state-graph
+    (:target :za-actor-za-coordination/ZaStateGraph)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new agent node into the za-actor fleet and initializes its lease tracking."))
+    (:meaning "Deploys a new langgraph-clj StateGraph instance for the coordination substrate."))
 
-  (action :za-actor-coordination/deploy-state-graph
-    (:target :za-actor-coordination/ZaStateGraph)
+  (action :za-actor-za-coordination/append-audit-ledger-entry
+    (:target :za-actor-za-coordination/ZaAuditLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys a new version of the langgraph-clj StateGraph that orchestrates the coordination flow."))
+    (:meaning "Appends an immutable entry to the append-only audit ledger recording a governance event."))
 
 )

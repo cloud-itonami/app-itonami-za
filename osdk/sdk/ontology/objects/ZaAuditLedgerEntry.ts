@@ -17,23 +17,39 @@ import type {
 
 export namespace ZaAuditLedgerEntry {
   export type PropertyKeys =
+    | 'actorNodeId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'eventDigest'
     | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'payloadHash'
-    | 'recordedAt'
-    | 'relatedEntityId'
+    | 'immutable'
+    | 'ontologyVerificationState'
+    | 'recordedTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly recordedVerdict: $SingleLinkAccessor<ZaGovernorVerdict>;
+    readonly recordedByVerdict: $SingleLinkAccessor<ZaGovernorVerdict>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActorNodeId'
+     */
+    readonly actorNodeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +71,12 @@ export namespace ZaAuditLedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'EventDigest'
+     */
+    readonly eventDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EventType'
      */
     readonly eventType: $PropType['string'] | undefined;
@@ -73,21 +95,27 @@ export namespace ZaAuditLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'Immutable'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly immutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RelatedEntityId'
+     *   display name: 'RecordedTimestamp'
      */
-    readonly relatedEntityId: $PropType['string'] | undefined;
+    readonly recordedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface ZaAuditLedgerEntry extends $ObjectTypeDefinition {
     strictProps: ZaAuditLedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ZaAuditLedgerEntry';
-    description: 'An append-only record in the audit ledger capturing every proposal, verdict, and materialized write for full traceability.';
+    description: 'An append-only audit ledger entry recording governance events in the za coordination substrate.';
     displayName: 'Audit Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,30 @@ export interface ZaAuditLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      recordedVerdict: $ObjectMetadata.Link<ZaGovernorVerdict, false>;
+      recordedByVerdict: $ObjectMetadata.Link<ZaGovernorVerdict, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActorNodeId'
+       */
+      actorNodeId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +212,12 @@ export interface ZaAuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EventDigest'
+       */
+      eventDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EventType'
        */
       eventType: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +236,27 @@ export interface ZaAuditLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'Immutable'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      immutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RelatedEntityId'
+       *   display name: 'RecordedTimestamp'
        */
-      relatedEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      recordedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
